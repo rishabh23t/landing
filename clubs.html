@@ -1,0 +1,790 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>College Clubs — Find Your Tribe</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Syne:wght@400;700;800;900&family=DM+Sans:ital,wght@0,300;0,400;1,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --surface: #111118;
+    --border: rgba(255,255,255,0.07);
+    --text: #f0eee8;
+    --muted: #6b6a74;
+
+    --techno: #00f5c4;
+    --robo: #ff4d6d;
+    --art: #ffb347;
+    --samwad: #a78bfa;
+    --aalap: #38bdf8;
+
+    --techno-glow: rgba(0,245,196,0.18);
+    --robo-glow: rgba(255,77,109,0.18);
+    --art-glow: rgba(255,179,71,0.18);
+    --samwad-glow: rgba(167,139,250,0.18);
+    --aalap-glow: rgba(56,189,248,0.18);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 16px;
+    line-height: 1.6;
+    overflow-x: hidden;
+  }
+
+  /* ── NOISE OVERLAY ── */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 9999;
+    opacity: 0.4;
+  }
+
+  /* ── NAV ── */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1.2rem 3rem;
+    background: rgba(10,10,15,0.7);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .nav-logo {
+    font-family: 'Syne', sans-serif;
+    font-weight: 900;
+    font-size: 1.1rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--text);
+  }
+
+  .nav-logo span {
+    color: var(--techno);
+  }
+
+  .nav-links {
+    display: flex;
+    gap: 2rem;
+    list-style: none;
+  }
+
+  .nav-links a {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.72rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    text-decoration: none;
+    transition: color 0.2s;
+  }
+
+  .nav-links a:hover { color: var(--text); }
+
+  /* ── HERO ── */
+  .hero {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 8rem 2rem 4rem;
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* animated mesh bg */
+  .hero-mesh {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    overflow: hidden;
+  }
+
+  .hero-mesh::before {
+    content: '';
+    position: absolute;
+    width: 700px; height: 700px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(0,245,196,0.08) 0%, transparent 70%);
+    top: -200px; left: -100px;
+    animation: drift1 12s ease-in-out infinite alternate;
+  }
+
+  .hero-mesh::after {
+    content: '';
+    position: absolute;
+    width: 600px; height: 600px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(255,77,109,0.08) 0%, transparent 70%);
+    bottom: -100px; right: -100px;
+    animation: drift2 14s ease-in-out infinite alternate;
+  }
+
+  @keyframes drift1 { from { transform: translate(0,0); } to { transform: translate(60px, 40px); } }
+  @keyframes drift2 { from { transform: translate(0,0); } to { transform: translate(-50px, -60px); } }
+
+  .hero-orb {
+    position: absolute;
+    width: 400px; height: 400px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(167,139,250,0.07) 0%, transparent 70%);
+    top: 40%; left: 55%;
+    animation: drift1 10s ease-in-out infinite alternate-reverse;
+  }
+
+  .hero-eyebrow {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--techno);
+    margin-bottom: 1.5rem;
+    position: relative;
+    z-index: 1;
+    opacity: 0;
+    animation: fadeUp 0.8s 0.2s forwards;
+  }
+
+  .hero-title {
+    font-family: 'Syne', sans-serif;
+    font-weight: 900;
+    font-size: clamp(3.5rem, 9vw, 8rem);
+    line-height: 0.95;
+    letter-spacing: -0.03em;
+    position: relative;
+    z-index: 1;
+    opacity: 0;
+    animation: fadeUp 0.8s 0.4s forwards;
+  }
+
+  .hero-title em {
+    font-style: italic;
+    color: transparent;
+    -webkit-text-stroke: 1.5px var(--text);
+    font-weight: 800;
+  }
+
+  .hero-sub {
+    margin-top: 1.5rem;
+    max-width: 480px;
+    font-size: 1rem;
+    color: var(--muted);
+    font-weight: 300;
+    position: relative;
+    z-index: 1;
+    opacity: 0;
+    animation: fadeUp 0.8s 0.6s forwards;
+  }
+
+  .hero-cta {
+    margin-top: 2.5rem;
+    position: relative;
+    z-index: 1;
+    opacity: 0;
+    animation: fadeUp 0.8s 0.8s forwards;
+  }
+
+  .btn-primary {
+    display: inline-block;
+    font-family: 'Space Mono', monospace;
+    font-size: 0.75rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    padding: 1rem 2.5rem;
+    background: var(--techno);
+    color: #000;
+    text-decoration: none;
+    font-weight: 700;
+    transition: transform 0.2s, box-shadow 0.2s;
+    clip-path: polygon(8px 0%, 100% 0%, calc(100% - 8px) 100%, 0% 100%);
+  }
+
+  .btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 0 30px rgba(0,245,196,0.35);
+  }
+
+  /* scroll indicator */
+  .scroll-hint {
+    position: absolute;
+    bottom: 2rem;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+    opacity: 0;
+    animation: fadeIn 1s 1.5s forwards;
+  }
+
+  .scroll-hint span {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .scroll-line {
+    width: 1px;
+    height: 40px;
+    background: linear-gradient(to bottom, var(--muted), transparent);
+    animation: scrollPulse 2s ease-in-out infinite;
+  }
+
+  @keyframes scrollPulse {
+    0%, 100% { opacity: 0.4; transform: scaleY(1); }
+    50% { opacity: 1; transform: scaleY(1.1); }
+  }
+
+  /* ── SECTION SHARED ── */
+  section {
+    padding: 6rem 2rem;
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+
+  .section-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 1rem;
+  }
+
+  .section-title {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: clamp(2rem, 4vw, 3.2rem);
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+    margin-bottom: 3.5rem;
+  }
+
+  /* ── CLUBS GRID ── */
+  .clubs-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 1.5px;
+    background: var(--border);
+    border: 1.5px solid var(--border);
+  }
+
+  .club-card {
+    background: var(--surface);
+    padding: 2.5rem;
+    position: relative;
+    overflow: hidden;
+    cursor: pointer;
+    transition: background 0.3s;
+  }
+
+  .club-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--card-glow);
+    opacity: 0;
+    transition: opacity 0.4s;
+  }
+
+  .club-card:hover::before { opacity: 1; }
+
+  .club-card:hover .club-icon { transform: scale(1.1) rotate(-5deg); }
+  .club-card:hover .club-num { color: var(--card-accent); }
+
+  .club-num {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.2em;
+    color: var(--muted);
+    margin-bottom: 1.5rem;
+    transition: color 0.3s;
+  }
+
+  .club-icon {
+    font-size: 2.8rem;
+    margin-bottom: 1.2rem;
+    display: block;
+    transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+    position: relative;
+    z-index: 1;
+  }
+
+  .club-name {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 1.7rem;
+    letter-spacing: -0.02em;
+    margin-bottom: 0.75rem;
+    position: relative;
+    z-index: 1;
+    color: var(--card-accent);
+  }
+
+  .club-desc {
+    font-size: 0.9rem;
+    color: var(--muted);
+    line-height: 1.7;
+    position: relative;
+    z-index: 1;
+  }
+
+  .club-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 1.5rem;
+    position: relative;
+    z-index: 1;
+  }
+
+  .club-tag {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 0.3rem 0.75rem;
+    border: 1px solid var(--card-accent);
+    color: var(--card-accent);
+    opacity: 0.6;
+  }
+
+  .club-arrow {
+    position: absolute;
+    bottom: 2rem;
+    right: 2rem;
+    font-size: 1.4rem;
+    opacity: 0;
+    color: var(--card-accent);
+    transition: opacity 0.3s, transform 0.3s;
+    transform: translateX(-8px);
+  }
+
+  .club-card:hover .club-arrow {
+    opacity: 1;
+    transform: translateX(0);
+  }
+
+  /* per-club accent */
+  .club-techno  { --card-accent: var(--techno);  --card-glow: var(--techno-glow); }
+  .club-robo    { --card-accent: var(--robo);    --card-glow: var(--robo-glow); }
+  .club-art     { --card-accent: var(--art);     --card-glow: var(--art-glow); }
+  .club-samwad  { --card-accent: var(--samwad);  --card-glow: var(--samwad-glow); }
+  .club-aalap   { --card-accent: var(--aalap);   --card-glow: var(--aalap-glow); }
+
+  /* wide card for last */
+  .club-card.wide {
+    grid-column: 1 / -1;
+  }
+
+  /* ── MARQUEE ── */
+  .marquee-wrap {
+    overflow: hidden;
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    padding: 1rem 0;
+    background: var(--surface);
+    margin: 0;
+    max-width: 100%;
+  }
+
+  .marquee-track {
+    display: flex;
+    width: max-content;
+    animation: marqueeScroll 28s linear infinite;
+    gap: 0;
+  }
+
+  .marquee-item {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 0.85rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    padding: 0 2.5rem;
+    white-space: nowrap;
+    color: var(--muted);
+  }
+
+  .marquee-item span {
+    margin-left: 2.5rem;
+    color: var(--techno);
+  }
+
+  @keyframes marqueeScroll {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+
+  /* ── STATS ── */
+  .stats-section {
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    padding: 4rem 3rem;
+    max-width: 100%;
+    background: var(--surface);
+  }
+
+  .stats-inner {
+    max-width: 1200px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 2rem;
+  }
+
+  .stat-item {
+    text-align: center;
+    padding: 1.5rem;
+    position: relative;
+  }
+
+  .stat-item::after {
+    content: '';
+    position: absolute;
+    right: 0; top: 20%; bottom: 20%;
+    width: 1px;
+    background: var(--border);
+  }
+
+  .stat-item:last-child::after { display: none; }
+
+  .stat-num {
+    font-family: 'Syne', sans-serif;
+    font-weight: 900;
+    font-size: clamp(2.5rem, 5vw, 4rem);
+    line-height: 1;
+    background: linear-gradient(135deg, var(--text) 40%, var(--muted));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .stat-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-top: 0.5rem;
+  }
+
+  /* ── JOIN ── */
+  .join-section {
+    text-align: center;
+    padding: 8rem 2rem;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .join-bg {
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 60% 50% at 50% 50%, rgba(0,245,196,0.06) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .join-section .section-title {
+    margin-bottom: 1.2rem;
+  }
+
+  .join-section p {
+    color: var(--muted);
+    max-width: 440px;
+    margin: 0 auto 2.5rem;
+    font-size: 0.95rem;
+  }
+
+  .btn-outline {
+    display: inline-block;
+    font-family: 'Space Mono', monospace;
+    font-size: 0.75rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    padding: 1rem 2.5rem;
+    border: 1.5px solid var(--text);
+    color: var(--text);
+    text-decoration: none;
+    margin-left: 1rem;
+    transition: all 0.2s;
+    clip-path: polygon(8px 0%, 100% 0%, calc(100% - 8px) 100%, 0% 100%);
+  }
+
+  .btn-outline:hover {
+    background: var(--text);
+    color: var(--bg);
+  }
+
+  /* ── FOOTER ── */
+  footer {
+    border-top: 1px solid var(--border);
+    padding: 2rem 3rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    max-width: 100%;
+  }
+
+  .footer-logo {
+    font-family: 'Syne', sans-serif;
+    font-weight: 900;
+    font-size: 0.9rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  .footer-logo span { color: var(--techno); }
+
+  .footer-copy {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 0.1em;
+    color: var(--muted);
+  }
+
+  .footer-dots {
+    display: flex;
+    gap: 0.5rem;
+  }
+
+  .footer-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+  }
+
+  /* ── ANIMATIONS ── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to   { opacity: 1; }
+  }
+
+  /* card entry animation */
+  .club-card {
+    opacity: 0;
+    transform: translateY(20px);
+    transition: background 0.3s;
+    animation: cardIn 0.6s ease forwards;
+  }
+
+  .club-card:nth-child(1) { animation-delay: 0.1s; }
+  .club-card:nth-child(2) { animation-delay: 0.2s; }
+  .club-card:nth-child(3) { animation-delay: 0.3s; }
+  .club-card:nth-child(4) { animation-delay: 0.4s; }
+  .club-card:nth-child(5) { animation-delay: 0.5s; }
+
+  @keyframes cardIn {
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 768px) {
+    nav { padding: 1rem 1.5rem; }
+    .nav-links { display: none; }
+    .clubs-grid { grid-template-columns: 1fr; gap: 1px; }
+    .stats-inner { grid-template-columns: repeat(2, 1fr); }
+    .stat-item::after { display: none; }
+    footer { flex-direction: column; gap: 1rem; text-align: center; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">Club<span>Verse</span></div>
+  <ul class="nav-links">
+    <li><a href="#clubs">Clubs</a></li>
+    <li><a href="#about">About</a></li>
+    <li><a href="#join">Join</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-mesh"></div>
+  <div class="hero-orb"></div>
+  <p class="hero-eyebrow">✦ Your College · Your Community ✦</p>
+  <h1 class="hero-title">Find Your<br><em>Tribe.</em></h1>
+  <p class="hero-sub">Five unique clubs. Infinite possibilities. Where passion meets purpose on campus.</p>
+  <div class="hero-cta">
+    <a href="#clubs" class="btn-primary">Explore Clubs</a>
+  </div>
+  <div class="scroll-hint">
+    <span>Scroll</span>
+    <div class="scroll-line"></div>
+  </div>
+</div>
+
+<!-- MARQUEE -->
+<div class="marquee-wrap">
+  <div class="marquee-track">
+    <div class="marquee-item">Techno Club <span>✦</span></div>
+    <div class="marquee-item">Robo Club <span>✦</span></div>
+    <div class="marquee-item">Art &amp; Craft Club <span>✦</span></div>
+    <div class="marquee-item">Samwad Club <span>✦</span></div>
+    <div class="marquee-item">Aalap Club <span>✦</span></div>
+    <div class="marquee-item">Techno Club <span>✦</span></div>
+    <div class="marquee-item">Robo Club <span>✦</span></div>
+    <div class="marquee-item">Art &amp; Craft Club <span>✦</span></div>
+    <div class="marquee-item">Samwad Club <span>✦</span></div>
+    <div class="marquee-item">Aalap Club <span>✦</span></div>
+    <!-- duplicate for seamless loop -->
+    <div class="marquee-item">Techno Club <span>✦</span></div>
+    <div class="marquee-item">Robo Club <span>✦</span></div>
+    <div class="marquee-item">Art &amp; Craft Club <span>✦</span></div>
+    <div class="marquee-item">Samwad Club <span>✦</span></div>
+    <div class="marquee-item">Aalap Club <span>✦</span></div>
+    <div class="marquee-item">Techno Club <span>✦</span></div>
+    <div class="marquee-item">Robo Club <span>✦</span></div>
+    <div class="marquee-item">Art &amp; Craft Club <span>✦</span></div>
+    <div class="marquee-item">Samwad Club <span>✦</span></div>
+    <div class="marquee-item">Aalap Club <span>✦</span></div>
+  </div>
+</div>
+
+<!-- CLUBS -->
+<section id="clubs">
+  <p class="section-label">// 005 clubs</p>
+  <h2 class="section-title">Where do you<br>belong?</h2>
+
+  <div class="clubs-grid">
+
+    <!-- Techno -->
+    <div class="club-card club-techno">
+      <div class="club-num">01 / 04</div>
+      <span class="club-icon">⚡</span>
+      <div class="club-name">Techno Club</div>
+      <p class="club-desc">Code, build, disrupt. A launchpad for developers, hackers, and tech visionaries who believe every idea deserves a digital life.</p>
+      <div class="club-tags">
+        <span class="club-tag">Hackathons</span>
+        <span class="club-tag">Dev Talks</span>
+        <span class="club-tag">Open Source</span>
+      </div>
+      <div class="club-arrow">→</div>
+    </div>
+
+    <!-- Robo -->
+    <div class="club-card club-robo">
+      <div class="club-num">02 / 04</div>
+      <span class="club-icon">🤖</span>
+      <div class="club-name">Robo Club</div>
+      <p class="club-desc">Wires, wheels, and wild ideas. We build machines that move, think, and compete — turning blueprints into bots that win.</p>
+      <div class="club-tags">
+        <span class="club-tag">Robotics</span>
+        <span class="club-tag">Arduino</span>
+        <span class="club-tag">Competitions</span>
+      </div>
+      <div class="club-arrow">→</div>
+    </div>
+
+    <!-- Art & Craft -->
+    <div class="club-card club-art">
+      <div class="club-num">03 / 04</div>
+      <span class="club-icon">🎨</span>
+      <div class="club-name">Art & Craft Club</div>
+      <p class="club-desc">Paint, sculpt, stitch, and dream. A creative sanctuary where imagination runs free and every medium is a new language.</p>
+      <div class="club-tags">
+        <span class="club-tag">Painting</span>
+        <span class="club-tag">Sculpting</span>
+        <span class="club-tag">Installations</span>
+      </div>
+      <div class="club-arrow">→</div>
+    </div>
+
+    <!-- Samwad -->
+  
+
+    <!-- Aalap -->
+    <div class="club-card club-aalap wide">
+      <div class="club-num">04 / 04</div>
+      <span class="club-icon">🎵</span>
+      <div class="club-name">Aalap Club</div>
+      <p class="club-desc">Music is the language of the soul — and Aalap is its home on campus. From classical ragas to spontaneous jam sessions, we celebrate every note, every rhythm, every voice. Come with your instrument, your voice, or just your love for music.</p>
+      <div class="club-tags">
+        <span class="club-tag">Music</span>
+        <span class="club-tag">Performances</span>
+        <span class="club-tag">Jam Sessions</span>
+        <span class="club-tag">Concerts</span>
+      </div>
+      <div class="club-arrow">→</div>
+    </div>
+
+  </div>
+</section>
+
+<!-- STATS -->
+<div class="stats-section">
+  <div class="stats-inner">
+    <div class="stat-item">
+      <div class="stat-num">4</div>
+      <div class="stat-label">Active Clubs</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-num">500+</div>
+      <div class="stat-label">Members</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-num">40+</div>
+      <div class="stat-label">Events / Year</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-num">∞</div>
+      <div class="stat-label">Possibilities</div>
+    </div>
+  </div>
+</div>
+
+<!-- JOIN -->
+<div class="join-section" id="join">
+  <div class="join-bg"></div>
+  <section style="position:relative;z-index:1;">
+    <p class="section-label" style="text-align:center;">// join us</p>
+    <h2 class="section-title" style="margin-bottom:1.2rem;">Ready to plug in?</h2>
+    <p>Whether you build, create, speak, or sing — there's a club with your name on it. Come as you are. Leave legendary.</p>
+    <div>
+      <a href="#clubs" class="btn-primary">Browse Clubs</a>
+      <a href="#" class="btn-outline">Contact Us</a>
+    </div>
+  </section>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">Club<span>Verse</span></div>
+  <div class="footer-copy">© 2026 · All clubs · All vibes</div>
+  <div class="footer-dots">
+    <div class="footer-dot" style="background:var(--techno)"></div>
+    <div class="footer-dot" style="background:var(--robo)"></div>
+    <div class="footer-dot" style="background:var(--art)"></div>
+    <div class="footer-dot" style="background:var(--samwad)"></div>
+    <div class="footer-dot" each="aalap" style="background:var(--aalap)"></div>
+  </div>
+</footer>
+
+</body>
+</html>
